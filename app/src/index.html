@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Billets d'événements — blockchain</title>
+    <style>
+      :root {
+        --ink: #1c2430;
+        --muted: #5c6570;
+        --paper: #f3efe6;
+        --card: #fffdf8;
+        --line: #e3d9c8;
+        --green: #0f6e56;
+        --green-soft: #e5f4ef;
+        --amber: #8a5a12;
+        --amber-soft: #f8efdc;
+        --red: #8f2d2d;
+        --red-soft: #f8e6e4;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        font-family: "Segoe UI", sans-serif;
+        background: var(--paper);
+        color: var(--ink);
+      }
+
+      header, main { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+
+      header {
+        display: flex;
+        justify-content: space-between;
+        gap: 24px;
+        padding: 28px 0 12px;
+      }
+
+      h1, h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 600; }
+      h1 { margin: 0 0 8px; font-size: 34px; }
+      h2 { margin: 0 0 6px; font-size: 22px; }
+      p { line-height: 1.45; }
+
+      .lede { margin: 0; max-width: 560px; color: var(--muted); }
+
+      .wallet {
+        min-width: 280px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 14px 16px;
+      }
+
+      .wallet p { margin: 0 0 6px; font-size: 14px; }
+      .mono { font-family: Consolas, "Courier New", monospace; }
+
+      button, input {
+        font: inherit;
+      }
+
+      button {
+        background: var(--ink);
+        color: white;
+        border: 0;
+        border-radius: 8px;
+        padding: 9px 14px;
+        cursor: pointer;
+      }
+
+      button:disabled { opacity: 0.45; cursor: not-allowed; }
+      button.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+      button.good { background: var(--green); }
+
+      #status {
+        width: min(980px, calc(100% - 32px));
+        margin: 8px auto 0;
+        min-height: 24px;
+        font-size: 14px;
+      }
+
+      main { display: grid; gap: 16px; padding-bottom: 40px; }
+
+      section {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 18px;
+      }
+
+      .hint { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+
+      form { display: grid; gap: 10px; }
+      label { display: grid; gap: 4px; font-size: 14px; }
+      input {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 8px 10px;
+        background: white;
+      }
+
+      .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 0; background: transparent; border: 0; }
+      .split > div { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+
+      .list { display: grid; gap: 10px; }
+      .empty { margin: 0; color: var(--muted); }
+
+      .card, .ticket {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 14px;
+        background: white;
+      }
+
+      .ticket { border-left: 6px solid var(--green); }
+      .ticket.used { border-left-color: var(--amber); }
+      .ticket h3, .card h3 { margin: 0 0 6px; font-size: 18px; }
+      .meta { margin: 0; color: var(--muted); font-size: 14px; }
+      .row { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+
+      .badge {
+        display: inline-block;
+        border-radius: 999px;
+        padding: 3px 8px;
+        font-size: 12px;
+        background: var(--green-soft);
+        color: var(--green);
+      }
+      .badge.warn { background: var(--amber-soft); color: var(--amber); }
+      .badge.bad { background: var(--red-soft); color: var(--red); }
+
+      #verify-result { margin-top: 12px; }
+      .result { border-radius: 10px; padding: 12px; }
+      .result.ok { background: var(--green-soft); }
+      .result.used { background: var(--amber-soft); }
+      .result.bad { background: var(--red-soft); }
+      .result p { margin: 4px 0; }
+
+      footer {
+        width: min(980px, calc(100% - 32px));
+        margin: 0 auto 28px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      @media (max-width: 760px) {
+        header, .grid-2, .split { display: block; }
+        .wallet { margin-top: 16px; }
+        .split > div + div { margin-top: 16px; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>Billets d'événements</h1>
+        <p class="lede">
+          Les organisateurs créent un événement, les participants achètent un billet
+          enregistré sur la blockchain, puis l'entrée vérifie le billet et le marque
+          comme utilisé pour empêcher un second passage.
+        </p>
+      </div>
+      <div class="wallet">
+        <p id="network">Réseau : en attente de MetaMask</p>
+        <p id="account">Compte : non connecté</p>
+        <p id="balance">Solde : —</p>
+        <button id="connect" type="button">Utiliser Ganache</button>
+        <p class="hint">MetaMask n'a plus de bouton global pour changer de réseau. Ce bouton demande à MetaMask d'utiliser Ganache pour ce site.</p>
+      </div>
+    </header>
+    <p id="status" role="status"></p>
+
+    <main>
+      <section>
+        <h2>1. Créer un événement</h2>
+        <p class="hint">Le compte connecté devient l'organisateur. Lui seul pourra valider les billets à l'entrée. Prix 0 = événement gratuit.</p>
+        <form id="create-form">
+          <div class="grid-2">
+            <label>Nom
+              <input id="event-name" required maxlength="100" placeholder="Concert de jazz" />
+            </label>
+            <label>Lieu
+              <input id="event-location" required maxlength="100" placeholder="Théâtre municipal" />
+            </label>
+          </div>
+          <div class="grid-2">
+            <label>Date et heure
+              <input id="event-date" type="datetime-local" required />
+            </label>
+            <label>Prix (ETH)
+              <input id="event-price" type="number" min="0" step="0.001" value="0.05" required />
+            </label>
+          </div>
+          <label>Nombre de billets
+            <input id="event-supply" type="number" min="1" max="10000" value="100" required />
+          </label>
+          <button class="good" type="submit">Créer l'événement</button>
+        </form>
+      </section>
+
+      <section>
+        <h2>2. Acheter un billet</h2>
+        <p class="hint">Changez de compte MetaMask pour acheter avec un participant, pas avec l'organisateur.</p>
+        <div id="events" class="list"></div>
+      </section>
+
+      <section>
+        <h2>3. Mes billets</h2>
+        <p class="hint">L'identifiant affiché est celui qu'il faut donner à l'entrée.</p>
+        <div id="my-tickets" class="list"></div>
+      </section>
+
+      <div class="split">
+        <div>
+          <h2>4. Vérifier un billet</h2>
+          <p class="hint">Contrôle d'authenticité et de statut, sans modifier le billet.</p>
+          <form id="verify-form">
+            <label>Identifiant du billet
+              <input id="verify-id" type="number" min="1" step="1" required placeholder="1" />
+            </label>
+            <button type="submit">Vérifier</button>
+          </form>
+          <div id="verify-result"></div>
+        </div>
+        <div>
+          <h2>5. Admission</h2>
+          <p class="hint">Réservé à l'organisateur de l'événement. Un billet déjà utilisé est refusé.</p>
+          <form id="use-form">
+            <label>Identifiant du billet
+              <input id="use-id" type="number" min="1" step="1" required placeholder="1" />
+            </label>
+            <button type="submit">Marquer comme utilisé</button>
+          </form>
+        </div>
+      </div>
+    </main>
+    <footer>
+      Contrat <span class="mono" id="contract-address">non déployé</span>
+      — fonctions createEvent, buyTicket, verifyTicket, useTicket.
+    </footer>
+    <script src="index.js"></script>
+  </body>
+</html>
